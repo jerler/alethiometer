@@ -1,0 +1,130 @@
+/* AI Mode */
+.ai-mode-control {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--colour-card-border);
+  border-radius: 16px;
+  background: var(--colour-card-background);
+}
+
+.ai-mode-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  cursor: pointer;
+}
+
+.ai-mode-copy {
+  display: grid;
+  gap: 2px;
+}
+
+.ai-mode-title {
+  color: var(--colour-text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.ai-mode-description {
+  margin: 0;
+  color: var(--colour-text-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.ai-mode-switch {
+  appearance: none;
+  position: relative;
+  width: 42px;
+  height: 24px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 999px;
+  background: rgba(255,255,255,0.08);
+  cursor: pointer;
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.ai-mode-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.9);
+  transition: transform 160ms ease;
+}
+
+.ai-mode-switch:checked {
+  background: rgba(255, 190, 120, 0.22);
+  border-color: rgba(255, 190, 120, 0.65);
+}
+
+.ai-mode-switch:checked::after {
+  transform: translateX(18px);
+}
+
+.ai-mode-switch:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: 3px;
+}
+
+.ai-interpretation {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 14px;
+  border-top: 1px solid rgba(255, 190, 120, 0.28);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(255,190,120,0.07), rgba(255,255,255,0.025));
+}
+
+.ai-interpretation-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ai-interpretation-heading h3 {
+  margin: 0;
+  color: var(--colour-text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.ai-interpretation-mark {
+  color: rgba(255, 190, 120, 0.95);
+}
+
+.ai-interpretation-body {
+  display: grid;
+  gap: 9px;
+}
+
+.ai-interpretation-body p {
+  margin: 0;
+  color: var(--colour-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ai-interpretation-status {
+  color: var(--colour-text-muted) !important;
+  font-style: italic;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-mode-switch,
+  .ai-mode-switch::after {
+    transition: none;
+  }
+}
