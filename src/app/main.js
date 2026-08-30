@@ -12,6 +12,7 @@ import { createArmsController } from "../modules/arms.js";
 import { createPanelUI } from "../modules/panel-ui.js";
 import { createAnswerArmController } from "../modules/answer-arm.js";
 import { createAiMode } from "../modules/ai-mode.js";
+import { attachAiTutorialStep } from "../modules/ai-tutorial-step.js";
 import {
   READING_TIMING,
   generateAnswerSequence,
@@ -50,6 +51,7 @@ const elements = {
   spotlightMediaEl: document.getElementById("spotlightMedia"),
   aiModeToggleEl: document.getElementById("aiMode"),
   aiModeDescriptionEl: document.getElementById("aiModeDescription"),
+  aiModeControlEl: document.getElementById("aiModeControl"),
 };
 
 /* Root Collections */
@@ -139,14 +141,21 @@ const answerArm = createAnswerArmController({
   applyArm: armsController.applyArm,
 });
 
+const tutorialRootEl = document.getElementById("tutorialOverlay");
 const tutorial = createTutorial({
-  rootEl: document.getElementById("tutorialOverlay"),
+  rootEl: tutorialRootEl,
   state,
   elements,
   SYMBOL_RING,
   panelUI,
   armsController,
   answerArm,
+});
+
+attachAiTutorialStep({
+  rootEl: tutorialRootEl,
+  aiControlEl: elements.aiModeControlEl,
+  panelUI,
 });
 
 /* Face Interaction Helpers */
