@@ -11,6 +11,8 @@ import dialFrame2Url from "../assets/dial-frame-2.png";
 import { createArmsController } from "../modules/arms.js";
 import { createPanelUI } from "../modules/panel-ui.js";
 import { createAnswerArmController } from "../modules/answer-arm.js";
+import { createAiMode } from "../modules/ai-mode.js";
+import { attachAiTutorialStep } from "../modules/ai-tutorial-step.js";
 import {
   READING_TIMING,
   generateAnswerSequence,
@@ -47,6 +49,9 @@ const elements = {
   spotlightImgEl: document.getElementById("spotlightImg"),
   spotlightNameEl: document.getElementById("spotlightName"),
   spotlightMediaEl: document.getElementById("spotlightMedia"),
+  aiModeToggleEl: document.getElementById("aiMode"),
+  aiModeDescriptionEl: document.getElementById("aiModeDescription"),
+  aiModeControlEl: document.getElementById("aiModeControl"),
 };
 
 /* Root Collections */
@@ -90,6 +95,12 @@ const panelUI = createPanelUI({
   onClearReading: () => clearReadingAction(),
 });
 
+const aiMode = createAiMode({
+  toggleEl: elements.aiModeToggleEl,
+  descriptionEl: elements.aiModeDescriptionEl,
+  announceStatus: (message) => panelUI.announceStatus(message),
+});
+
 const armsController = createArmsController({
   state,
   arms,
@@ -115,6 +126,7 @@ const armsController = createArmsController({
     );
 
     if (didCancel) {
+      aiMode.abortInterpretation();
       panelUI.showReadingEmptyState();
       panelUI.clearReadingAvailable();
     }
@@ -129,14 +141,21 @@ const answerArm = createAnswerArmController({
   applyArm: armsController.applyArm,
 });
 
+const tutorialRootEl = document.getElementById("tutorialOverlay");
 const tutorial = createTutorial({
-  rootEl: document.getElementById("tutorialOverlay"),
+  rootEl: tutorialRootEl,
   state,
   elements,
   SYMBOL_RING,
   panelUI,
   armsController,
   answerArm,
+});
+
+attachAiTutorialStep({
+  rootEl: tutorialRootEl,
+  aiControlEl: elements.aiModeControlEl,
+  panelUI,
 });
 
 /* Face Interaction Helpers */
@@ -155,6 +174,7 @@ function isNearFaceCenter(e) {
 
 /* App Actions */
 clearReadingAction = () => {
+  aiMode.abortInterpretation();
   answerArm.cancelActiveReading({
     pauseMs: READING_TIMING.pauseAfterFinalTurnMs,
   });
@@ -168,6 +188,9 @@ runConcentrate = async () => {
   if (!elements.answersEl) return;
   if (answerArm.idle.isReading) return;
 
+  aiMode.abortInterpretation();
+
+  const questionDegs = [...armsController.currentQuestionSymbolDegs()];
   const sequence = generateAnswerSequence(SYMBOL_RING);
 
   const entry = document.createElement("div");
@@ -217,6 +240,10 @@ runConcentrate = async () => {
 
   if (readingCompleted) {
     panelUI.announceStatus("Reading finished");
+
+    if (aiMode.isEnabled()) {
+      await aiMode.interpret({ questionDegs, sequence, entryEl: entry });
+    }
   }
 };
 
@@ -254,6 +281,7 @@ elements.faceEl.addEventListener("pointerup", (e) => {
 /* Lifecycle */
 panelUI.init();
 panelUI.bindEvents();
+aiMode.bindEvents();
 armsController.init();
 armsController.bindInteractions();
 panelUI.updateSpotlight();
