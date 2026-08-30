@@ -10,6 +10,7 @@ Imports the modular CSS files for the app.
 @import "./styles/layout.css";
 @import "./styles/tutorial.css";
 @import "./styles/panel.css";
+@import "./styles/ai-mode.css";
 @import "./styles/alethiometer.css";
 @import "./styles/symbols.css";
 @import "./styles/responsive.css";
